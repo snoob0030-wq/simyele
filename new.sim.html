@@ -1,0 +1,156 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Simran's Space</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Simran"><meta name="theme-color" content="#7a1633">
+<style>
+:root{--m:#7a1633;--r:#c9364f;--p:#f8c8d4;--bg:#fdf4f6;--ink:#3b1220;--mut:#8c5866;--line:#f3dde2}*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"SF Pro Text","Inter",system-ui,sans-serif;background:var(--bg);color:var(--ink);padding:env(safe-area-inset-top) 16px 110px;max-width:520px;margin:auto;-webkit-font-smoothing:antialiased}
+h1{font-family:Georgia,serif;font-weight:600;color:var(--m);margin:22px 0 10px;font-size:28px;letter-spacing:-.3px}
+h3{margin:0 0 10px;color:var(--m);font-size:13px;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.c{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 2px 12px #7a163312}
+input,button{font:inherit;font-size:16px;border-radius:12px;border:1px solid var(--line);padding:11px 12px;width:100%;margin:4px 0;background:#fff;color:inherit}
+input:focus{outline:2px solid var(--p)}button{background:var(--r);color:#fff;border:0;font-weight:600}button:active{opacity:.85}button.s{background:#fde6ea;color:var(--m)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{width:auto;background:#fff;color:var(--m);border:1px solid var(--p);font-weight:500;padding:8px 14px;border-radius:999px;font-size:15px}.chips button.on{background:var(--m);color:#fff;border-color:var(--m)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:9px 0}.row:last-child{border:0}.row button{width:auto}
+.big{font-size:30px;font-weight:700;color:var(--r);letter-spacing:-.5px}small{color:var(--mut)}p{margin:12px 0 6px;font-weight:600}progress{width:100%;height:8px;accent-color:var(--r)}
+.hero{background:linear-gradient(135deg,#7a1633,#c9364f);color:#fff;border-radius:22px;padding:20px;margin:16px 0}.hero h1{color:#fff;margin:4px 0}.hero small{color:#fbd5de}
+.rings{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.rings b{display:block;font-size:15px}.rings small{font-size:12px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}.tile b{display:block;font-size:24px;color:var(--r)}.tile small{font-size:12px}
+.seg{display:flex;background:#fde6ea;border-radius:12px;padding:3px;margin:6px 0 2px}.seg button{background:none;color:var(--m);margin:0;padding:8px}.seg button.on{background:#fff;box-shadow:0 1px 4px #7a163322}
+.bar{height:8px;background:#fde6ea;border-radius:9px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--r)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#ffffffee;backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;color:var(--mut);font-size:11px;padding:6px 0;margin:0 2px;border-radius:12px;font-weight:600}nav button.on{color:var(--m);background:#fde6ea}nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nudge{position:fixed;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;max-width:496px;margin:auto;z-index:40;background:#7a1633;color:#fff;border-radius:18px;padding:14px;box-shadow:0 8px 30px #7a163355}.nudge button{width:auto;display:inline-block;margin:8px 8px 0 0;padding:9px 14px}
+.ov{position:fixed;inset:0;z-index:50;background:linear-gradient(160deg,#5c0f27,#a82a46);color:#fff;display:flex;flex-direction:column;align-items:center;padding:calc(30px + env(safe-area-inset-top)) 22px 30px;text-align:center;overflow:auto}.ov h2{font-family:Georgia,serif;font-weight:400;font-size:26px;margin:6px 0}.ov p{font-weight:400;opacity:.9;max-width:380px}
+.orb{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#ffd9e2,#f49bb0);margin:28px 0 12px;animation:breathe 14s ease-in-out infinite}@keyframes breathe{0%{transform:scale(.65)}29%{transform:scale(1.15)}57%{transform:scale(1.15)}100%{transform:scale(.65)}}
+.ov button{max-width:340px;background:#ffffff26;color:#fff}.ov button.w{background:#fff;color:var(--m)}.ov ol{text-align:left;max-width:340px;line-height:1.7;margin:6px 0}
+</style></head><body><main id="app"></main><nav id="nav"></nav><script>
+const KEY='simran-v1';
+const def={periods:[],days:{},subjects:[],sessions:[],food:[],custom:[],water:{},goals:{study:4,kcal:'',water:8},rem:{Study:'18:00',Meals:'13:00',Water:'11:00'},timer:null};
+let S=structuredClone(def);try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert('Could not save. Turn off Private Browsing.')}};
+const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),today=()=>iso(new Date());
+const add=(s,n)=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return iso(d)},diff=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),$=id=>document.getElementById(id);
+// name|kcal|protein|carbs|fat|fiber|iron mg|calcium mg  (approx. per serving)
+const FOODS=`Roti (1)|105|3|18|3|3|1|10
+Paratha (1)|210|4|28|9|3|1.2|20
+Cooked rice (1 katori)|195|4|43|0.4|0.6|0.3|15
+Dal (1 katori)|150|8|20|4|5|2|30
+Rajma (1 katori)|180|9|27|4|7|2.5|45
+Chole (1 katori)|210|10|29|7|8|3|60
+Paneer (100 g)|290|19|4|22|0|0.2|480
+Paneer sabzi (1 katori)|260|12|9|20|2|1|250
+Mixed veg sabzi (1 katori)|130|3|13|8|4|1|40
+Palak (1 katori)|120|5|8|8|4|3.5|160
+Curd (1 katori)|95|5|7|5|0|0.1|180
+Milk (1 glass)|150|8|12|8|0|0.1|290
+Chai with sugar (1 cup)|90|2|12|3|0|0.1|70
+Coffee with milk (1 cup)|90|3|11|3|0|0.1|100
+Poha (1 plate)|270|6|45|8|3|3|30
+Upma (1 plate)|250|6|38|9|3|1.5|30
+Idli (2)|130|4|27|0.5|2|0.8|20
+Plain dosa (1)|170|4|29|4|2|1|20
+Sambar (1 katori)|110|5|16|3|4|1.5|45
+Besan chilla (1)|150|7|17|6|3|1.5|25
+Oats with milk (1 bowl)|260|11|36|8|4|2|300
+Egg, boiled (1)|75|6|0.5|5|0|0.9|25
+Chicken curry (1 katori)|240|20|6|15|1|1.5|35
+Fish curry (1 katori)|200|19|5|12|1|1.2|60
+Veg biryani (1 plate)|400|9|62|13|4|2|60
+Chicken biryani (1 plate)|500|25|60|17|3|2.5|70
+Khichdi (1 bowl)|250|9|40|6|5|2|35
+Maggi (1 pack)|310|7|45|12|2|2|20
+Samosa (1)|260|4|28|15|2|1|20
+Pani puri (6)|220|4|36|7|3|1.5|25
+Momos (6)|250|10|36|7|2|1.5|30
+Sandwich, veg (1)|250|8|36|9|4|2|90
+Pizza (1 slice)|270|11|33|10|2|2|180
+Banana (1)|105|1.3|27|0.4|3|0.3|5
+Apple (1)|95|0.5|25|0.3|4|0.2|11
+Orange (1)|62|1.2|15|0.2|3|0.1|52
+Dates (3)|70|0.6|18|0|2|0.2|10
+Almonds (10)|70|2.6|2.5|6|1.5|0.4|32
+Peanuts (30 g)|170|8|5|14|2.5|1.3|28
+Roasted chana (30 g)|110|6|17|2|5|2|20
+Dark chocolate (30 g)|170|2|13|12|3|3.4|20
+Gulab jamun (1)|150|2|25|5|0|0.3|40`.split('\n').map(l=>{const[n,...v]=l.split('|');return[n,...v.map(Number)]});
+const NUT=['kcal','Protein g','Carbs g','Fat g','Fiber g','Iron mg','Calcium mg'];
+let tab='Home',found=[],picked=null;
+function cycle(){const p=[...S.periods].sort();if(!p.length)return null;const g=p.slice(1).map((d,i)=>diff(p[i],d)).filter(x=>x>=15&&x<=60).slice(-6);const len=g.length?Math.round(g.reduce((a,b)=>a+b)/g.length):28;const last=p.at(-1);return{len,last,next:add(last,len),day:diff(last,today())+1}}
+const studied=d=>S.sessions.filter(x=>x.d==d).reduce((a,x)=>a+x.m,0);
+const eaten=d=>S.food.filter(x=>x.d==d);
+const total=d=>NUT.map((_,i)=>Math.round(eaten(d).reduce((a,x)=>a+(x.v[i]||0),0)*10)/10);
+const card=(t,h)=>`<div class="c"><h3>${t}</h3>${h}</div>`;
+const nextText=c=>{if(!c)return'Log your last period to see predictions';const n=diff(today(),c.next);return n>0?`Next period in ${n} days (${c.next})`:n==0?'Period expected today':`Period is ${-n} days past the estimate`};
+const sel=()=>picked||today();
+
+const ICON={Home:'<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',Period:'<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>',Study:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z"/>',Food:'<path d="M5 8h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5V8zM17 10h2a2 2 0 0 1 0 4h-2"/>',Insights:'<path d="M5 20V10M12 20V4M19 20v-7"/>'};
+const QUOTES=["You don't have to be perfect today, just consistent.", "Small steps every day add up to big results.", "Be proud of how far you've come.", "Rest is part of the work. Be kind to yourself.", "One focused hour is better than a distracted day.", "Your future self will thank you for today.", "You are more capable than you think.", "Progress, not perfection.", "Drink some water, take a breath, and keep going.", "Every page you study is a step closer to your goal.", "Your body is doing its best for you. Look after it.", "Start where you are, use what you have, do what you can.", "Bad day? Do one small thing and call it a win.", "Dream big, start small, keep showing up.", "You've handled every hard day so far. Today is no different.", "Nourish your body, rest your mind, and trust yourself.", "Discipline is a way of taking care of yourself.", "Believe in the girl who started.", "Slow progress is still progress.", "Today is a fresh page. Make it yours.", "Take it one subject at a time.", "You're allowed to rest. You're not allowed to quit.", "Confidence grows every time you keep a promise to yourself.", "Be gentle with yourself. You're learning.", "Your effort today is building tomorrow's success.", "Soft heart, strong mind.", "Focus on what you can control today.", "You are doing better than you think.", "Healthy habits are an act of self-love.", "Shine at your own pace."];
+const quote=()=>{const d=new Date(),n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);return QUOTES[n%QUOTES.length]};
+const NOTE="Made with love, just for you";
+const greet=()=>{const h=new Date().getHours();return h<5?'Still up':h<12?'Good morning':h<17?'Good afternoon':h<21?'Good evening':'Good night'};
+function phase(c){if(!c)return'';const d=c.day;if(d>c.len+7)return'';const [t,x]=d<=5?['Menstrual phase','Rest, warm food and iron-rich meals can feel good. Go easy on yourself.']:d<=13?['Follicular phase','Energy often rises around now, a good time for tougher study sessions.']:d<=16?['Ovulation window (estimate)','You may feel more social and energetic. Keep sipping water.']:['Luteal phase','You might feel more tired or emotional. Keep the plan light and be kind to yourself.'];return`<div style="margin-top:10px;padding:12px;border-radius:12px;background:#fdf4f6"><b style="color:var(--m)">${t} · day ${d}</b><br><small>${x} Everyone is different, so treat this as a gentle guide.</small></div>`}
+function wins(){const t=today(),st=studied(t)/60>=S.goals.study,wa=(S.water[t]||0)>=S.goals.water,fo=total(t)[0]>0;const it=[[st,'Study goal'],[wa,'Water goal'],[fo,'Food logged']];const n=it.filter(x=>x[0]).length;return`<div class="chips">${it.map(([o,l])=>`<button class="${o?'on':''}" style="pointer-events:none">${o?'✓ ':''}${l}</button>`).join('')}</div><small style="display:block;margin-top:8px">${n==3?'All done today. Be proud of yourself! 🎉':n?'Lovely, keep going. You are doing great.':'A fresh start. One small step is enough.'}</small>`}
+
+S.rest=S.rest||{after:50,len:10};
+let ovT=null;
+function nudge(m){const old=$('nudge');if(old)old.remove();const d=document.createElement('div');d.id='nudge';d.className='nudge';d.innerHTML=`<b>You've studied for ${m} minutes 🌸</b><br><small style="color:#fbd5de">Time to lie down and rest. Your mind learns while you rest.</small><br><button class="w" style="background:#fff;color:#7a1633" onclick="openRest()">Rest now</button><button class="s" onclick="snooze()">In 10 min</button>`;document.body.append(d)}
+function snooze(){if(S.timer){S.timer.snooze=(Date.now()-S.timer.t)/6e4+10;S.timer.shown=0;save()}const n=$('nudge');if(n)n.remove()}
+function nudgeCheck(){if(!S.timer)return;const m=(Date.now()-S.timer.t)/6e4;if(m>=(S.timer.snooze||S.rest.after)&&!S.timer.shown){S.timer.shown=1;save();nudge(Math.floor(m))}}
+setInterval(nudgeCheck,15000);
+function openRest(){const n=$('nudge');if(n)n.remove();if(S.timer){stop();save();if(tab=='Study')draw()}let left=(+S.rest.len||10)*60;const o=document.createElement('div');o.className='ov';o.id='ov';
+o.innerHTML=`<small style="color:#fbd5de">Rest corner</small><h2>Lie down. You've done enough for now.</h2><p>Put your phone down on the bed, close your eyes and let your shoulders drop. Nothing is urgent right now. You are safe, and you are doing well.</p><div class="orb"></div><b id="bl" style="font-size:20px">Breathe in…</b><div id="cd" style="font-size:34px;font-weight:300;margin:10px 0">--:--</div><button onclick="$('gr').style.display='block';this.style.display='none'">I'm feeling anxious or panicky</button><div id="gr" style="display:none"><p style="margin:10px 0 0"><b>Try 5-4-3-2-1, slowly:</b></p><ol><li>Look around and name <b>5</b> things you can see</li><li>Notice <b>4</b> things you can touch</li><li>Listen for <b>3</b> sounds</li><li>Find <b>2</b> things you can smell</li><li>Name <b>1</b> thing you like about yourself</li></ol><p style="font-size:14px">This feeling will pass. If it comes often or feels too big, please talk to someone you trust or a doctor.</p></div><button class="w" style="margin-top:auto" onclick="closeRest()">I feel better, back to my day</button>`;document.body.append(o);
+const ph=[['Breathe in…',4],['Hold…',4],['Breathe out slowly…',6]];let pi=0,pt=0;
+ovT=setInterval(()=>{left--;const c=$('cd');if(!c)return;c.textContent=String(Math.max(0,Math.floor(left/60))).padStart(2,'0')+':'+String(Math.max(0,left%60)).padStart(2,'0');if(left<=0){$('bl').textContent='Rest complete. Take your time getting up 🌸'}else{pt++;if(pt>=ph[pi][1]){pt=0;pi=(pi+1)%3}$('bl').textContent=ph[pi][0]}},1000)}
+function closeRest(){clearInterval(ovT);const o=$('ov');if(o)o.remove()}
+function restAlarm(){const d=new Date(Date.now()+S.rest.after*6e4),z=n=>String(n).padStart(2,'0'),l=d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'T'+z(d.getHours())+z(d.getMinutes())+'00',st=new Date().toISOString().replace(/[-:]|\.\d+/g,'');file('simran-rest-alarm.ics',['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Simran//EN','BEGIN:VEVENT','UID:rest'+Date.now()+'@simran','DTSTAMP:'+st,'DTSTART:'+l,'DURATION:PT10M','SUMMARY:Time to lie down and rest 🛏️','BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:Time to lie down and rest 🛏️','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n'),'text/calendar')}
+let range=7;
+const days=n=>Array.from({length:n},(_,i)=>add(today(),i-n+1));
+const lab=d=>range<=7?new Date(d+'T12:00').toLocaleDateString('en',{weekday:'short'}):d.slice(8);
+const fmt1=v=>Math.round(v*10)/10;
+function ring(pct,label,val){const r=30,c=2*Math.PI*r,f=Math.min(pct,1);return`<div><svg viewBox="0 0 80 80" width="76"><circle cx="40" cy="40" r="${r}" fill="none" stroke="#ffffff33" stroke-width="8"/><circle cx="40" cy="40" r="${r}" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-dasharray="${c*f} ${c}" transform="rotate(-90 40 40)"/><text x="40" y="44" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${Math.round(pct*100)}%</text></svg><b>${val}</b><small>${label}</small></div>`}
+function bars(vals,labels,goal,color,f){const W=320,H=140,pl=30,pb=18,pt=8,w=W-pl-4,h=H-pb-pt,max=Math.max(goal||0,...vals,1)*1.1,bw=w/vals.length;let o=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img">`;
+for(let i=0;i<=2;i++){const y=pt+h-h*i/2;o+=`<line x1="${pl}" x2="${W-4}" y1="${y}" y2="${y}" stroke="#f3dde2"/><text x="${pl-4}" y="${y+3}" text-anchor="end" font-size="8" fill="#8c5866">${f(max*i/2)}</text>`}
+vals.forEach((v,i)=>{const bh=h*v/max;o+=`<rect x="${pl+i*bw+bw*.18}" y="${pt+h-bh}" width="${bw*.64}" height="${bh}" rx="3" fill="${color}"/>`;if(vals.length<=14||i%Math.ceil(vals.length/8)==0)o+=`<text x="${pl+i*bw+bw/2}" y="${H-5}" text-anchor="middle" font-size="8" fill="#8c5866">${labels[i]}</text>`});
+if(goal){const y=pt+h-h*goal/max;o+=`<line x1="${pl}" x2="${W-4}" y1="${y}" y2="${y}" stroke="#7a1633" stroke-dasharray="4 3"/>`}return o+'</svg>'}
+function line(vals,labels){const W=320,H=140,pl=30,pb=18,pt=8,w=W-pl-8,h=H-pb-pt,n=vals.length,x=i=>pl+(n>1?w*i/(n-1):w/2),y=v=>pt+h-h*v/100;let o=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img">`;
+[0,50,100].forEach(g=>o+=`<line x1="${pl}" x2="${W-4}" y1="${y(g)}" y2="${y(g)}" stroke="#f3dde2"/><text x="${pl-4}" y="${y(g)+3}" text-anchor="end" font-size="8" fill="#8c5866">${g}%</text>`);
+const pts=vals.map((v,i)=>x(i)+','+y(v)).join(' ');o+=`<polygon points="${x(0)},${y(0)} ${pts} ${x(n-1)},${y(0)}" fill="#c9364f22"/><polyline points="${pts}" fill="none" stroke="#c9364f" stroke-width="2.5" stroke-linejoin="round"/>`;
+vals.forEach((v,i)=>{if(n<=14)o+=`<circle cx="${x(i)}" cy="${y(v)}" r="3" fill="#7a1633"/>`;if(n<=14||i%Math.ceil(n/8)==0)o+=`<text x="${x(i)}" y="${H-5}" text-anchor="middle" font-size="8" fill="#8c5866">${labels[i]}</text>`});return o+'</svg>'}
+const score=d=>{const st=Math.min(studied(d)/60/S.goals.study,1),wa=Math.min((S.water[d]||0)/S.goals.water,1),k=total(d)[0],fo=S.goals.kcal?Math.min(k/+S.goals.kcal,1):(k>0?1:0);return Math.round((st+wa+fo)/3*100)};
+const V={
+Home(){const c=cycle(),m=studied(today()),k=total(today())[0],w=S.water[today()]||0,g=S.goals.kcal;const dt=new Date().toLocaleDateString('en',{weekday:'long',day:'numeric',month:'long'});
+return`<div class="hero"><small>${dt}</small><h1>${greet()}, Simran 🌸</h1><small>${NOTE}</small><div class="rings">${ring(m/60/S.goals.study,'Study',fmt1(m/60)+' / '+S.goals.study+' h')}${ring(g?k/+g:(k?1:0),'Food',k+' kcal')}${ring(w/S.goals.water,'Water',w+' / '+S.goals.water)}</div></div>`+`<div class="c" style="background:#fde6ea;border:0;text-align:center;font-family:Georgia,serif;font-size:18px;line-height:1.4;color:var(--m)">“${esc(quote())}”</div>`+card('Today\'s wins',wins())+card('Cycle',nextText(c)+phase(c))+card('Water',`<button onclick="water(1)">+ 1 glass</button><button class="s" onclick="water(-1)">Undo</button><label><small>Daily goal (glasses)</small><input type="number" min="1" value="${S.goals.water}" onchange="S.goals.water=+this.value||8;save();draw()"></label>`)+card('Reminders',Object.entries(S.rem).filter(([k])=>k!='Period').map(([k,t])=>`<div class="row"><span>${k}</span><input type="time" style="width:140px" value="${esc(t)}" onchange="S.rem['${k}']=this.value;save()"></div>`).join('')+`<button onclick="ics()">Add alarms to iPhone Calendar</button><small>Change times first. If you add them again, delete the old events.</small>`)+card('Backup',`<button onclick="backup()">Save backup</button><label><small>Restore from backup</small><input type="file" accept=".json" onchange="restore(this)"></label>`)+`<p style="text-align:center;font-family:Georgia,serif;color:var(--m);font-weight:400;margin:22px 0 0">${NOTE} 🌸</p>`},
+Period(){const c=cycle(),d=sel(),x=S.days[d]||{s:[]};const chips=(list,on,fn)=>`<div class="chips">${list.map(v=>`<button class="${on(v)?'on':''}" onclick="${fn}('${v}')">${v}</button>`).join('')}</div>`;
+return`<h1>Period</h1>`+card('Prediction',nextText(c)+(c?`<br><small>Cycle day ${c.day}, average ${c.len} days. An estimate only, not for birth control.</small>`:''))+card('Log a day',`<input type="date" max="${today()}" value="${d}" onchange="picked=this.value;draw()"><button onclick="start()">Period started this day</button><p>Flow</p>${chips(['Spotting','Light','Medium','Heavy'],v=>x.f==v,'flow')}<p>Mood <small>(pick any)</small></p>${chips(['Happy','Calm','Sad','Irritable','Anxious','Tired'],v=>[].concat(x.m||[]).includes(v),'mood')}<p>Symptoms <small>(pick any)</small></p>${chips(['Cramps','Headache','Bloating','Back pain','Acne','Cravings','Nausea','Tender breasts'],v=>x.s.includes(v),'symptom')}`)+card('Period start dates',[...S.periods].sort().reverse().map(p=>`<div class="row">${esc(p)}<button class="s" onclick="S.periods=S.periods.filter(q=>q!='${esc(p)}');save();draw()">✕</button></div>`).join('')||'<small>None yet</small>')},
+Study(){const m=studied(today());let streak=0,d=today();if(!studied(d))d=add(d,-1);while(studied(d)){streak++;d=add(d,-1)}
+return`<h1>Study</h1>`+card('Today',`<div class="big">${(m/60).toFixed(1)} h</div><progress max="${S.goals.study*60}" value="${m}"></progress><small>Streak: ${streak} days</small><label>Daily goal (hours)<input type="number" min="0.5" step="0.5" value="${S.goals.study}" onchange="S.goals.study=+this.value||4;save();draw()"></label>`)+card('Subjects',S.subjects.map((s,i)=>{const t=S.sessions.filter(x=>x.s==s).reduce((a,x)=>a+x.m,0);return`<div class="row"><span>${esc(s)}<br><small>${(t/60).toFixed(1)} h total</small></span><span><button onclick="timer(${i})">${S.timer?.s==s?'Stop':'Start'}</button> <button class="s" onclick="manual(${i})">+min</button> <button class="s" onclick="if(confirm('Remove subject?')){S.subjects.splice(${i},1);save();draw()}">✕</button></span></div>`}).join('')+(S.timer?`<p>Timing ${esc(S.timer.s)} since ${new Date(S.timer.t).toLocaleTimeString()}</p>`:'')+`<input id="sub" placeholder="New subject"><button onclick="addSubject()">Add subject</button>`)+card('Rest corner 🛏️',`<small>When your mind feels too full, stop, lie down and breathe. Rest is part of studying.</small><label>Remind me to rest after studying for (minutes)<input type="number" min="10" value="${+S.rest.after}" onchange="S.rest.after=Math.max(10,+this.value||50);save()"></label><label>Rest for (minutes)<input type="number" min="1" value="${+S.rest.len}" onchange="S.rest.len=Math.max(1,+this.value||10);save()"></label><button onclick="openRest()">Rest now 🛏️</button><button class="s" onclick="restAlarm()">Add a rest alarm to Calendar</button><small>The app reminds her while it is open. The Calendar alarm rings even when it is closed. Add it when she starts studying.</small>`)},
+Food(){const t=total(today());return`<h1>Food</h1>`+card('Today',`<div class="big">${t[0]} kcal</div>${NUT.slice(1).map((n,i)=>`<div class="row"><span>${n}</span><b>${t[i+1]}</b></div>`).join('')}<label><small>Daily calorie goal (optional)</small><input type="number" value="${esc(S.goals.kcal)}" onchange="S.goals.kcal=this.value;save();draw()"></label>${S.goals.kcal?`<progress max="${+S.goals.kcal}" value="${t[0]}"></progress>`:''}`)+card('Add food',`<input id="q" placeholder="Search roti, dal, banana..." oninput="findFood()"><div id="res"></div><button class="s" onclick="online()">Search packaged foods online</button><small>Values are approximate.</small>`)+card('Eaten today',eaten(today()).map(f=>`<div class="row"><span>${esc(f.n)}<br><small>${+f.v[0]} kcal</small></span><button class="s" onclick="S.food.splice(${S.food.indexOf(f)},1);save();draw()">✕</button></div>`).join('')||'<small>Nothing yet</small>')+card('Add your own',`<input id="cn" placeholder="Name">${NUT.map((n,i)=>`<input id="c${i}" type="number" placeholder="${n}">`).join('')}<button onclick="custom()">Save and add</button>`)+card('Import from Cronometer',`<small>Upload the "Servings" CSV exported from Cronometer.</small><input type="file" accept=".csv" onchange="csv(this)">`)},
+Insights(){const D=days(range),L=D.map(lab),st=D.map(d=>fmt1(studied(d)/60)),kc=D.map(d=>total(d)[0]),wa=D.map(d=>S.water[d]||0),sc=D.map(score);const avg=a=>a.length?fmt1(a.reduce((x,y)=>x+y,0)/a.length):0,logged=kc.filter(x=>x>0);
+const subj={};S.sessions.filter(x=>D.includes(x.d)).forEach(x=>subj[x.s]=(subj[x.s]||0)+x.m);const sm=Object.entries(subj).sort((a,b)=>b[1]-a[1]),mx=sm[0]?sm[0][1]:1;
+return`<h1>Insights</h1><div class="seg">${[7,14,30].map(n=>`<button class="${n==range?'on':''}" onclick="range=${n};draw()">${n} days</button>`).join('')}</div>`+card('Overall score',`<small>Average of study, water and food goals each day</small>${line(sc,L)}`)+`<div class="tiles"><div class="tile"><b>${Math.round(avg(sc))}%</b><small>Average score</small></div><div class="tile"><b>${avg(st)} h</b><small>Study per day</small></div><div class="tile"><b>${Math.round(avg(logged))}</b><small>Calories per logged day</small></div><div class="tile"><b>${avg(wa)}</b><small>Glasses of water per day</small></div></div>`+card('Study hours',bars(st,L,S.goals.study,'#c9364f',fmt1)+`<small>Dashed line is her daily goal</small>`)+card('Calories',bars(kc,L,+S.goals.kcal||0,'#e07a8e',v=>Math.round(v))+(S.goals.kcal?'<small>Dashed line is her calorie goal</small>':'<small>Set a calorie goal on the Food tab to see a target line</small>'))+card('Water (glasses)',bars(wa,L,S.goals.water,'#8f2a47',fmt1))+card('Study by subject',sm.map(([n,v])=>`<div style="margin:8px 0"><div class="row" style="border:0;padding:0"><span>${esc(n)}</span><b>${fmt1(v/60)} h</b></div><div class="bar"><i style="width:${v/mx*100}%"></i></div></div>`).join('')||'<small>No study logged in this period</small>')}};
+function draw(){$('app').innerHTML=V[tab]();$('nav').innerHTML=Object.keys(V).map(k=>`<button class="${k==tab?'on':''}" onclick="tab='${k}';draw();scrollTo(0,0)"><svg viewBox="0 0 24 24">${ICON[k]}</svg><span>${k}</span></button>`).join('');if(tab=='Food')findFood()}
+function water(n){S.water[today()]=Math.max(0,(S.water[today()]||0)+n);save();draw()}
+const day=()=>S.days[sel()]||={s:[]};
+function start(){if(!S.periods.includes(sel()))S.periods.push(sel());save();draw()}
+function flow(v){day().f=v;save();draw()}function mood(v){const d=day(),m=[].concat(d.m||[]),i=m.indexOf(v);i<0?m.push(v):m.splice(i,1);d.m=m;save();draw()}
+function symptom(v){const s=day().s,i=s.indexOf(v);i<0?s.push(v):s.splice(i,1);save();draw()}
+function addSubject(){const v=$('sub').value.trim();if(v&&!S.subjects.includes(v)){S.subjects.push(v);save();draw()}}
+function stop(){const t=S.timer;if(!t)return;const m=Math.round((Date.now()-t.t)/6e4);if(m>0)S.sessions.push({d:iso(new Date(t.t)),s:t.s,m});S.timer=null}
+function timer(i){const s=S.subjects[i],same=S.timer?.s==s;stop();if(!same)S.timer={s,t:Date.now()};save();draw()}
+function manual(i){const m=+prompt('Minutes studied today?');if(m>0){S.sessions.push({d:today(),s:S.subjects[i],m});save();draw()}}
+function findFood(){const q=$('q').value.toLowerCase();found=[...S.custom,...FOODS].filter(f=>f[0].toLowerCase().includes(q)).slice(0,q?15:6);show()}
+function show(){$('res').innerHTML=found.map((f,i)=>`<div class="row"><span>${esc(f[0])}<br><small>${+f[1]} kcal · P ${+f[2]} · C ${+f[3]} · F ${+f[4]}</small></span><button onclick="eat(${i})">Add</button></div>`).join('')||'<small>No match. Try online search or add your own.</small>'}
+function eat(i){const f=found[i],n=+prompt('How many servings?','1');if(n>0){S.food.push({d:today(),n:f[0]+(n!=1?' × '+n:''),v:f.slice(1).map(x=>Math.round(x*n*10)/10)});save();draw()}}
+async function online(){const q=$('q').value.trim();if(!q)return alert('Type a food name first');$('res').textContent='Searching...';try{const j=await(await fetch('https://world.openfoodfacts.org/cgi/search.pl?json=1&search_simple=1&action=process&page_size=15&search_terms='+encodeURIComponent(q))).json();found=j.products.filter(p=>p.product_name&&p.nutriments?.['energy-kcal_100g']!=null).map(p=>{const g=(k,m=1)=>Math.round((+p.nutriments[k+'_100g']||0)*m*10)/10;return[p.product_name+' (100 g)',g('energy-kcal'),g('proteins'),g('carbohydrates'),g('fat'),g('fiber'),g('iron',1000),g('calcium',1000)]});show()}catch(e){$('res').textContent='Online search is unavailable right now.'}}
+function custom(){const n=$('cn').value.trim();if(!n||!$('c0').value)return alert('Add a name and calories');const v=NUT.map((_,i)=>+$('c'+i).value||0);S.custom.push([n,...v]);S.food.push({d:today(),n,v});save();draw()}
+function parse(t){const R=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const x=t[i];if(q){if(x=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=x}else if(x=='"')q=true;else if(x==','){r.push(c);c=''}else if(x=='\n'){r.push(c.replace(/\r$/,''));R.push(r);r=[];c=''}else c+=x}if(c||r.length){r.push(c);R.push(r)}return R}
+async function csv(el){const[h,...R]=parse(await el.files[0].text());const col=n=>h.findIndex(x=>x.startsWith(n));const d=col('Day'),n=col('Food Name'),k=['Energy','Protein','Carbs','Fat','Fiber','Iron','Calcium'].map(col);if(d<0||n<0||k[0]<0)return alert('This does not look like a Cronometer Servings export');const rows=R.filter(r=>r[d]&&r[n]).map(r=>({d:r[d],n:r[n],v:k.map(i=>+r[i]||0),c:1}));const days=new Set(rows.map(r=>r.d));S.food=S.food.filter(f=>!(f.c&&days.has(f.d))).concat(rows);save();draw();alert('Imported '+rows.length+' items')}
+function file(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();a.remove()}
+function backup(){file('simran-backup-'+today()+'.json',JSON.stringify(S),'application/json')}
+async function restore(el){try{const j=JSON.parse(await el.files[0].text());if(!Array.isArray(j.periods))throw 0;if(confirm('Replace current data with this backup?')){S={...structuredClone(def),...j};save();draw()}}catch(e){alert('Not a valid backup file')}}
+function ics(){const stamp=new Date().toISOString().replace(/[-:]|\.\d+/g,'');const ev=(id,title,date,time,rule)=>['BEGIN:VEVENT','UID:'+id+'@simran','DTSTAMP:'+stamp,'DTSTART:'+date.replace(/-/g,'')+'T'+time.replace(':','')+'00','DURATION:PT5M',...(rule?[rule]:[]),'SUMMARY:'+title,'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:'+title,'END:VALARM','END:VEVENT'];
+const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Simran//EN'];for(const k of['Study','Meals','Water'])if(S.rem[k])L.push(...ev(k,k+' time 🌸',today(),S.rem[k],'RRULE:FREQ=DAILY'));L.push('END:VCALENDAR');file('simran-reminders.ics',L.join('\r\n'),'text/calendar')}
+draw();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');navigator.storage?.persist?.();
+</script></body></html>
